@@ -41,6 +41,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/components/ui/cn";
+import { LottiePlayer } from "@/components/ui/lottie-player";
+import { PageTransition } from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import {
   ArchivedProjectNotice,
   formatDateTime,
@@ -258,18 +261,27 @@ function SourcesPageContent() {
   const hasActiveJobs = sources.some(
     (s) => s.status === "QUEUED" || s.status === "PROCESSING"
   );
+  const readyCount = sources.filter((s) => s.status === "READY").length;
+  const activeCount = sources.filter(
+    (s) => s.status === "QUEUED" || s.status === "PROCESSING"
+  ).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Sources
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Paste meeting transcripts or upload notes, PDFs, and screenshots to
-            generate a reviewable draft document.
-          </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <Paperclip className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Sources
+            </h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Paste meeting transcripts or upload notes, PDFs, and screenshots to
+              generate a reviewable draft document.
+            </p>
+          </div>
         </div>
 
         {hasActiveJobs ? (
@@ -279,6 +291,55 @@ function SourcesPageContent() {
           </Badge>
         ) : null}
       </div>
+
+      {!sourcesQuery.isPending && !sourcesQuery.isError && sources.length > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Uploaded sources
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <StatCounter target={sources.length} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Ready drafts
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+                <StatCounter target={readyCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                In extraction queue
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-signature tabular-nums">
+                <StatCounter target={activeCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+
+      {hasActiveJobs || createSourceMutation.isPending ? (
+        <div className="flex items-center gap-3 rounded-xl border border-signature/25 bg-signature-tint/50 px-4 py-3 text-sm text-ink">
+          <LottiePlayer name="ai-extract" size={38} />
+          <div>
+            <p className="font-medium text-ink">
+              AI extraction is analyzing your source material
+            </p>
+            <p className="text-xs text-muted">
+              Verbatim quotes, costs, deadlines, and open questions are being structured into a reviewable draft.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       {isArchived ? <ArchivedProjectNotice /> : null}
 
@@ -421,7 +482,7 @@ function SourcesPageContent() {
         />
       ) : sources.length === 0 ? (
         <EmptyState
-          icon={<Paperclip className="h-5 w-5" aria-hidden="true" />}
+          illustration={<LottiePlayer name="ai-extract" size={52} />}
           title="No sources uploaded yet"
           description="Paste a meeting transcript or upload a .txt, .vtt, .pdf, or image file above to generate your first requirements draft."
         />
@@ -502,7 +563,7 @@ function SourcesPageContent() {
           </TableBody>
         </Table>
       )}
-    </div>
+    </PageTransition>
   );
 }
 

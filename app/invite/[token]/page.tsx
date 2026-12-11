@@ -28,6 +28,11 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import {
+  AuthMethodDivider,
+  GoogleAuthButton,
+} from "@/components/auth/google-auth-button";
+import { FadeIn } from "@/components/ui/motion";
+import {
   EyebrowPill,
   GradientText,
   PerformativeBackdrop,
@@ -199,7 +204,7 @@ function InviteAcceptContent() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="space-y-6">
+          <FadeIn className="space-y-6">
             <div className="space-y-2 text-center">
               <EyebrowPill statusColor="var(--approved)" className="mx-auto">
                 <StatusDot />
@@ -242,6 +247,12 @@ function InviteAcceptContent() {
                     <span className="font-medium text-ink">{invite.role}</span>
                   </div>
                 </div>
+
+                <GoogleAuthButton
+                  inviteToken={token}
+                  disabled={isSubmitting}
+                />
+                <AuthMethodDivider label="or set a password with email" />
 
                 <form
                   onSubmit={handleSubmit(onSubmit)}
@@ -317,7 +328,7 @@ function InviteAcceptContent() {
                 </p>
               </CardFooter>
             </Card>
-          </div>
+          </FadeIn>
         )}
       </main>
     </div>

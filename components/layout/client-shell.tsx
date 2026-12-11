@@ -8,13 +8,14 @@ import {
   FolderKanban,
   GitPullRequest,
   LogOut,
+  MessageCircle,
   MessageSquareText,
   TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { StatusDot } from "@/components/ui/performative";
-import type { ShellUser } from "./app-shell";
+import { UserAvatar, type ShellUser } from "./app-shell";
 
 export interface ClientShellProps {
   user?: ShellUser | null;
@@ -29,6 +30,7 @@ const CLIENT_PROJECT_TABS = [
   { slug: "progress", label: "Progress", icon: TrendingUp },
   { slug: "documents", label: "Documents", icon: FileText },
   { slug: "requests", label: "Requests", icon: GitPullRequest },
+  { slug: "messages", label: "Messages", icon: MessageCircle },
   { slug: "assistant", label: "Assistant", icon: MessageSquareText },
 ] as const;
 
@@ -52,11 +54,11 @@ export function ClientShell({
           <div className="flex items-center gap-4">
             <Link
               href="/client/projects"
-              className="flex min-h-[44px] items-center gap-2 font-semibold tracking-tight text-ink"
+              className="flex min-h-[44px] items-center gap-2.5 font-semibold tracking-tight text-ink"
             >
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-bold text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-xs font-bold text-white shadow-2xs ring-1 ring-ink/10"
               >
                 PL
               </span>
@@ -66,7 +68,7 @@ export function ClientShell({
             <Link
               href="/client/projects"
               className={cn(
-                "inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors",
+                "inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors",
                 pathname === "/client/projects"
                   ? "bg-signature-tint text-signature"
                   : "text-muted hover:bg-surface-subtle hover:text-ink"
@@ -77,14 +79,17 @@ export function ClientShell({
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {user ? (
-              <div className="hidden items-center gap-2 sm:flex">
-                <StatusDot />
-                <div className="text-right">
-                  <p className="text-xs font-semibold leading-tight text-ink">
-                    {user.name}
-                  </p>
+              <div className="hidden items-center gap-2 rounded-full border border-border/70 bg-page/60 py-1 pl-1.5 pr-3 sm:flex">
+                <UserAvatar user={user} />
+                <div className="text-left">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-semibold leading-tight text-ink">
+                      {user.name}
+                    </p>
+                    <StatusDot />
+                  </div>
                   <p className="text-[11px] leading-tight text-muted">
                     Client portal
                   </p>
@@ -108,7 +113,7 @@ export function ClientShell({
         </div>
 
         {projectId ? (
-          <div className="border-t border-border bg-surface">
+          <div className="border-t border-border/80 bg-surface">
             <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               {projectName ? (
                 <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted">
@@ -131,9 +136,9 @@ export function ClientShell({
                       href={href}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors whitespace-nowrap",
+                        "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors whitespace-nowrap",
                         isActive
-                          ? "bg-signature-tint text-signature"
+                          ? "bg-signature-tint text-signature shadow-2xs"
                           : "text-muted hover:bg-surface-subtle hover:text-ink"
                       )}
                     >

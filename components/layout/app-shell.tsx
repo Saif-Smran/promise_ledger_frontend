@@ -13,12 +13,62 @@ export interface ShellUser {
   name: string;
   email: string;
   platformRole: string;
+  avatarUrl?: string | null;
 }
 
 export interface AppShellProps {
   user?: ShellUser | null;
   onLogout?: () => void;
   children: React.ReactNode;
+}
+
+function getUserInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+/** Crisp avatar circle showing user photo or initials. */
+export function UserAvatar({
+  user,
+  size = "sm",
+}: {
+  user: { name: string; avatarUrl?: string | null };
+  size?: "sm" | "md";
+}) {
+  const avatarUrl = (user as { avatarUrl?: string | null })?.avatarUrl;
+  const dims = size === "md" ? "h-9 w-9 text-xs" : "h-8 w-8 text-[11px]";
+
+  if (avatarUrl) {
+    return (
+      <span
+        className={cn(
+          "relative inline-flex shrink-0 overflow-hidden rounded-full border border-border bg-surface-subtle",
+          dims
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatarUrl}
+          alt={user.name}
+          className="h-full w-full object-cover"
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full border border-signature/20 bg-signature-tint font-semibold tracking-tight text-signature",
+        dims
+      )}
+    >
+      {getUserInitials(user.name)}
+    </span>
+  );
 }
 
 /**
@@ -36,22 +86,22 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
           <div className="flex items-center gap-6">
             <Link
               href="/app/projects"
-              className="flex items-center gap-2 font-semibold tracking-tight text-ink"
+              className="flex items-center gap-2.5 font-semibold tracking-tight text-ink"
             >
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-bold text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-xs font-bold text-white shadow-2xs ring-1 ring-ink/10"
               >
                 PL
               </span>
               <span className="text-sm sm:text-base">PromiseLedger</span>
             </Link>
 
-            <nav aria-label="Workspace navigation" className="flex items-center gap-1">
+            <nav aria-label="Workspace navigation" className="flex items-center gap-1.5">
               <Link
                 href="/app/projects"
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                   isProjectsActive
                     ? "bg-signature-tint text-signature"
                     : "text-muted hover:bg-surface-subtle hover:text-ink"
@@ -65,7 +115,7 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
                 <Link
                   href="/admin/users"
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                     pathname.startsWith("/admin")
                       ? "bg-signature-tint text-signature"
                       : "text-muted hover:bg-surface-subtle hover:text-ink"
@@ -80,12 +130,15 @@ export function AppShell({ user, onLogout, children }: AppShellProps) {
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             {user ? (
-              <div className="flex items-center gap-2">
-                <StatusDot className="hidden sm:inline-block" />
-                <div className="hidden text-right sm:block">
-                  <p className="text-xs font-semibold leading-tight text-ink">
-                    {user.name}
-                  </p>
+              <div className="flex items-center gap-2.5 rounded-full border border-border/70 bg-page/60 py-1 pl-1.5 pr-2.5 sm:pr-3">
+                <UserAvatar user={user} />
+                <div className="hidden text-left sm:block">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-semibold leading-tight text-ink">
+                      {user.name}
+                    </p>
+                    <StatusDot />
+                  </div>
                   <p className="text-[11px] leading-tight text-muted">
                     {user.email}
                   </p>

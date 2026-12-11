@@ -32,6 +32,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
+import { LottiePlayer } from "@/components/ui/lottie-player";
+import {
+  HoverLift,
+  PageTransition,
+  StaggerItem,
+  StaggerList,
+} from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import {
   ArchivedProjectNotice,
   formatDate,
@@ -234,18 +242,25 @@ function DocumentsPageContent() {
 
   const docs = documentsQuery.data?.items ?? [];
   const total = documentsQuery.data?.total ?? 0;
+  const sentCount = docs.filter((d) => d.status === "SENT").length;
+  const approvedCount = docs.filter((d) => d.status === "APPROVED").length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Request documents
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Draft, revise, and send formal requirement and change documents for
-            client approval.
-          </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <FileText className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Request documents
+            </h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Draft, revise, and send formal requirement and change documents for
+              client approval.
+            </p>
+          </div>
         </div>
 
         {isTeamMember ? (
@@ -262,9 +277,44 @@ function DocumentsPageContent() {
         ) : null}
       </div>
 
+      {!documentsQuery.isPending && !documentsQuery.isError && total > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Total documents
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <StatCounter target={total} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Awaiting client (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-signature tabular-nums">
+                <StatCounter target={sentCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Approved (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+                <StatCounter target={approvedCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+
       {isArchived ? <ArchivedProjectNotice /> : null}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(20,33,61,0.03)]">
         <div className="w-full space-y-1 sm:w-48">
           <Label htmlFor="docs-filter-status">Status</Label>
           <Select
@@ -329,7 +379,7 @@ function DocumentsPageContent() {
         />
       ) : docs.length === 0 ? (
         <EmptyState
-          icon={<FileText className="h-5 w-5" aria-hidden="true" />}
+          illustration={<LottiePlayer name="seal-approve" size={52} />}
           title={
             statusFilter !== "ALL" || kindFilter !== "ALL"
               ? "No documents match these filters"
@@ -351,73 +401,74 @@ function DocumentsPageContent() {
         />
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-3">
+          <StaggerList className="grid gap-3">
             {docs.map((doc) => (
-              <Card
-                key={doc.id}
-                className="transition-colors hover:border-signature/40"
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant={
-                            doc.kind === "CHANGE" ? "attention" : "signature"
-                          }
+              <StaggerItem key={doc.id}>
+                <HoverLift>
+                  <Card className="transition-colors hover:border-signature/40 hover:shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge
+                              variant={
+                                doc.kind === "CHANGE" ? "attention" : "signature"
+                              }
+                            >
+                              {doc.kind}
+                            </Badge>
+                            <CardTitle className="font-document text-lg">
+                              Document #{doc.number} · Rev {doc.revision}
+                            </CardTitle>
+                            <StatusBadge status={doc.status} />
+                          </div>
+                          <CardDescription>
+                            {buildDocumentSummary(doc)}
+                          </CardDescription>
+                        </div>
+
+                        <Link
+                          href={`/app/projects/${projectId}/documents/${doc.id}`}
+                          className={buttonVariants({
+                            variant: doc.status === "DRAFT" ? "primary" : "secondary",
+                            size: "sm",
+                          })}
                         >
-                          {doc.kind}
-                        </Badge>
-                        <CardTitle className="font-document text-lg">
-                          Document #{doc.number} · Rev {doc.revision}
-                        </CardTitle>
-                        <StatusBadge status={doc.status} />
+                          <span>
+                            {doc.status === "DRAFT"
+                              ? "Review draft"
+                              : "Open document"}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
                       </div>
-                      <CardDescription>
-                        {buildDocumentSummary(doc)}
-                      </CardDescription>
-                    </div>
+                    </CardHeader>
 
-                    <Link
-                      href={`/app/projects/${projectId}/documents/${doc.id}`}
-                      className={buttonVariants({
-                        variant: doc.status === "DRAFT" ? "primary" : "secondary",
-                        size: "sm",
-                      })}
-                    >
+                    <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border/80 pt-3 text-xs text-muted tabular-nums">
                       <span>
-                        {doc.status === "DRAFT"
-                          ? "Review draft"
-                          : "Open document"}
+                        <strong className="text-ink">Created:</strong>{" "}
+                        {formatDate(doc.createdAt)}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border pt-3 text-xs text-muted">
-                  <span>
-                    <strong className="text-ink">Created:</strong>{" "}
-                    {formatDate(doc.createdAt)}
-                  </span>
-                  {doc.sentAt ? (
-                    <span>
-                      <strong className="text-ink">Sent:</strong>{" "}
-                      {formatDate(doc.sentAt)}
-                    </span>
-                  ) : null}
-                  <span>
-                    <strong className="text-ink">Items:</strong>{" "}
-                    {doc.items?.length ?? 0}
-                  </span>
-                  <span>
-                    <strong className="text-ink">Open questions:</strong>{" "}
-                    {doc.openQuestions?.length ?? 0}
-                  </span>
-                </CardContent>
-              </Card>
+                      {doc.sentAt ? (
+                        <span>
+                          <strong className="text-ink">Sent:</strong>{" "}
+                          {formatDate(doc.sentAt)}
+                        </span>
+                      ) : null}
+                      <span>
+                        <strong className="text-ink">Items:</strong>{" "}
+                        {doc.items?.length ?? 0}
+                      </span>
+                      <span>
+                        <strong className="text-ink">Open questions:</strong>{" "}
+                        {doc.openQuestions?.length ?? 0}
+                      </span>
+                    </CardContent>
+                  </Card>
+                </HoverLift>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerList>
 
           <PaginationBar
             page={page}
@@ -539,7 +590,7 @@ function DocumentsPageContent() {
           </div>
         </form>
       </Dialog>
-    </div>
+    </PageTransition>
   );
 }
 

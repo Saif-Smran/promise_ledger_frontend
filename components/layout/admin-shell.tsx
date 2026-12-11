@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
 import { StatusDot } from "@/components/ui/performative";
-import type { ShellUser } from "./app-shell";
+import { UserAvatar, type ShellUser } from "./app-shell";
 
 export interface AdminShellProps {
   user?: ShellUser | null;
@@ -43,11 +43,11 @@ export function AdminShell({ user, onLogout, children }: AdminShellProps) {
           <div className="flex items-center gap-3">
             <Link
               href="/admin/users"
-              className="flex items-center gap-2 font-semibold tracking-tight text-ink"
+              className="flex items-center gap-2.5 font-semibold tracking-tight text-ink"
             >
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-bold text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-xs font-bold text-white shadow-2xs ring-1 ring-ink/10"
               >
                 PL
               </span>
@@ -58,12 +58,15 @@ export function AdminShell({ user, onLogout, children }: AdminShellProps) {
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             {user ? (
-              <div className="hidden items-center gap-2 sm:flex">
-                <StatusDot />
-                <div className="text-right">
-                  <p className="text-xs font-semibold leading-tight text-ink">
-                    {user.name}
-                  </p>
+              <div className="hidden items-center gap-2.5 rounded-full border border-border/70 bg-page/60 py-1 pl-1.5 pr-3 sm:flex">
+                <UserAvatar user={user} />
+                <div className="text-left">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-semibold leading-tight text-ink">
+                      {user.name}
+                    </p>
+                    <StatusDot />
+                  </div>
                   <p className="text-[11px] leading-tight text-muted">
                     {user.email}
                   </p>
@@ -88,10 +91,13 @@ export function AdminShell({ user, onLogout, children }: AdminShellProps) {
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row md:items-start">
-        <aside className="w-full shrink-0 md:w-52">
+        <aside className="w-full shrink-0 md:w-56">
+          <p className="hidden px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted/80 md:block">
+            Governance
+          </p>
           <nav
             aria-label="Admin sections"
-            className="flex gap-1 overflow-x-auto pb-2 md:flex-col md:overflow-visible md:pb-0"
+            className="flex gap-1 overflow-x-auto pb-2 md:flex-col md:gap-0.5 md:overflow-visible md:pb-0"
           >
             {ADMIN_NAV_ITEMS.map((item) => {
               const href = `/admin/${item.slug}`;
@@ -105,12 +111,18 @@ export function AdminShell({ user, onLogout, children }: AdminShellProps) {
                   href={href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
+                    "relative inline-flex shrink-0 items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-150 whitespace-nowrap",
                     isActive
-                      ? "bg-surface text-signature border border-border shadow-2xs"
-                      : "text-muted hover:bg-surface-subtle hover:text-ink border border-transparent"
+                      ? "bg-surface text-signature border-border shadow-xs"
+                      : "text-muted hover:bg-surface-subtle/80 hover:text-ink border-transparent"
                   )}
                 >
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="hidden md:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-signature"
+                    />
+                  ) : null}
                   <Icon
                     className={cn(
                       "h-4 w-4 shrink-0",

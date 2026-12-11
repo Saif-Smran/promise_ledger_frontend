@@ -48,6 +48,8 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
+import { PageTransition } from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import {
   ArchivedProjectNotice,
   formatDate,
@@ -359,17 +361,30 @@ function TasksPageContent() {
     blockedFilter !== "ALL" ||
     reviewFilter !== "ALL";
 
+  const activeCount = tasks.filter(
+    (t) => t.status === "IN_PROGRESS" || t.status === "REVIEW"
+  ).length;
+  const doneCount = tasks.filter((t) => t.status === "DONE").length;
+  const flaggedCount = tasks.filter(
+    (t) => t.needsReview || t.isBlocked
+  ).length;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Tasks
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Implementation work tied to approved requirements. Only the Team
-            Lead can mark tasks Done.
-          </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <CheckSquare className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Tasks
+            </h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Implementation work tied to approved requirements. Only the Team
+              Lead can mark tasks Done.
+            </p>
+          </div>
         </div>
 
         {isLead ? (
@@ -382,6 +397,51 @@ function TasksPageContent() {
           </Button>
         ) : null}
       </div>
+
+      {!tasksQuery.isPending && !tasksQuery.isError && total > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Total tasks
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <StatCounter target={total} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Active / In review
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-signature tabular-nums">
+                <StatCounter target={activeCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Done (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+                <StatCounter target={doneCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Needs review / Blocked
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-attention tabular-nums">
+                <StatCounter target={flaggedCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
 
       {isArchived ? <ArchivedProjectNotice /> : null}
 
@@ -433,7 +493,7 @@ function TasksPageContent() {
       ) : null}
 
       {/* URL-synced filters */}
-      <div className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+      <div className="grid gap-3 rounded-xl border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(20,33,61,0.03)] sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
         <div className="space-y-1">
           <Label htmlFor="tasks-filter-status">Status</Label>
           <Select
@@ -945,7 +1005,7 @@ function TasksPageContent() {
           />
         </div>
       </Dialog>
-    </div>
+    </PageTransition>
   );
 }
 

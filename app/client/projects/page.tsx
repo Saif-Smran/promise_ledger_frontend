@@ -23,6 +23,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import {
+  HoverLift,
+  PageTransition,
+  StaggerItem,
+  StaggerList,
+} from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatShortDate } from "@/components/client/format";
@@ -57,15 +64,33 @@ function ClientProjectsContent() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-          Your Projects
-        </h1>
-        <p className="mt-1 text-sm text-muted leading-relaxed">
-          Review approved requirements, sign documents, submit new feature
-          requests, and check delivery status.
-        </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <FolderKanban className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+              Your Projects
+            </h1>
+            <p className="mt-0.5 text-sm text-muted leading-relaxed">
+              Review approved requirements, sign documents, submit new feature
+              requests, and check delivery status.
+            </p>
+          </div>
+        </div>
+
+        {!projectsQuery.isPending && !projectsQuery.isError && clientProjects.length > 0 ? (
+          <div className="rounded-lg border border-border bg-page px-3.5 py-2 text-right">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Active portals
+            </p>
+            <p className="text-lg font-semibold text-ink tabular-nums">
+              <StatCounter target={clientProjects.length} durationMs={450} />
+            </p>
+          </div>
+        ) : null}
       </div>
 
       {projectsQuery.isPending ? (
@@ -118,47 +143,50 @@ function ClientProjectsContent() {
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <StaggerList className="grid gap-4 sm:grid-cols-2">
             {clientProjects.map((project) => (
-              <Link
-                key={project.id}
-                href={`/client/projects/${project.id}/progress`}
-                className="group block"
-              >
-                <Card className="h-full transition-colors group-hover:border-signature/50">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <CardTitle className="text-base group-hover:text-signature transition-colors">
-                        {project.name}
-                      </CardTitle>
-                      <StatusBadge status={project.status} />
-                    </div>
-                    {project.description ? (
-                      <CardDescription className="line-clamp-2">
-                        {project.description}
-                      </CardDescription>
-                    ) : (
-                      <CardDescription className="italic">
-                        No description provided.
-                      </CardDescription>
-                    )}
-                  </CardHeader>
+              <StaggerItem key={project.id}>
+                <HoverLift className="h-full">
+                  <Link
+                    href={`/client/projects/${project.id}/progress`}
+                    className="group block h-full"
+                  >
+                    <Card className="h-full transition-colors group-hover:border-signature/50 group-hover:shadow-sm">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <CardTitle className="text-base group-hover:text-signature transition-colors">
+                            {project.name}
+                          </CardTitle>
+                          <StatusBadge status={project.status} />
+                        </div>
+                        {project.description ? (
+                          <CardDescription className="line-clamp-2">
+                            {project.description}
+                          </CardDescription>
+                        ) : (
+                          <CardDescription className="italic">
+                            No description provided.
+                          </CardDescription>
+                        )}
+                      </CardHeader>
 
-                  <CardContent className="flex min-h-[48px] items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted">
-                    <span>Updated {formatShortDate(project.updatedAt)}</span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-signature">
-                      <span>Open portal</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </CardContent>
-                </Card>
-              </Link>
+                      <CardContent className="flex min-h-[48px] items-center justify-between gap-2 border-t border-border/80 pt-3 text-xs text-muted">
+                        <span>Updated {formatShortDate(project.updatedAt)}</span>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-signature">
+                          <span>Open portal</span>
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        </span>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                </HoverLift>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerList>
 
           {totalPages > 1 ? (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm">
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted tabular-nums">
                 Page {page} of {totalPages}
               </p>
               <div className="flex items-center gap-2">
@@ -187,7 +215,7 @@ function ClientProjectsContent() {
           ) : null}
         </>
       )}
-    </div>
+    </PageTransition>
   );
 }
 

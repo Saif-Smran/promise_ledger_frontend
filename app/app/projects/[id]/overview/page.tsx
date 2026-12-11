@@ -37,6 +37,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
+import {
+  HoverLift,
+  PageTransition,
+  StaggerItem,
+  StaggerList,
+} from "@/components/ui/motion";
 import { EyebrowPill, StatCounter } from "@/components/ui/performative";
 
 type ProjectDetailResponse = ProjectSummary | { project: ProjectSummary };
@@ -215,11 +221,11 @@ function ProjectOverviewContent() {
   ];
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <EyebrowPill statusColor="var(--approved)">
                 <span>Project Ledger</span>
               </EyebrowPill>
@@ -236,7 +242,7 @@ function ProjectOverviewContent() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-6 border-t border-border pt-4 text-xs text-muted">
+        <CardContent className="flex flex-wrap gap-6 border-t border-border/80 pt-4 text-xs text-muted tabular-nums">
           <div>
             <span className="font-medium text-ink">Created:</span>{" "}
             {formatDateTime(project.createdAt)}
@@ -248,6 +254,49 @@ function ProjectOverviewContent() {
         </CardContent>
       </Card>
 
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Approved requirements
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+              <StatCounter target={counts.requirements ?? 0} durationMs={500} />
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Tracked tasks
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-signature tabular-nums">
+              <StatCounter target={counts.tasks ?? 0} durationMs={500} />
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Request documents
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+              <StatCounter target={counts.documents ?? 0} durationMs={500} />
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Team &amp; client members
+            </p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+              <StatCounter target={counts.members ?? 0} durationMs={500} />
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
       <section aria-labelledby="quick-links-heading" className="space-y-3">
         <h2
           id="quick-links-heading"
@@ -255,39 +304,43 @@ function ProjectOverviewContent() {
         >
           Workspace sections
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerList className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {quickLinks.map((item) => {
             const Icon = item.icon;
             return (
-              <Link key={item.href} href={item.href} className="group block">
-                <Card className="h-full transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-signature/50 group-hover:shadow-sm">
-                  <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink group-hover:text-signature">
-                          <Icon className="h-4 w-4 text-signature" aria-hidden="true" />
-                          <span>{item.label}</span>
+              <StaggerItem key={item.href}>
+                <HoverLift className="h-full">
+                  <Link href={item.href} className="group block h-full">
+                    <Card className="h-full transition-colors group-hover:border-signature/50 group-hover:shadow-sm">
+                      <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink group-hover:text-signature">
+                              <Icon className="h-4 w-4 text-signature" aria-hidden="true" />
+                              <span>{item.label}</span>
+                            </span>
+                            {typeof item.count === "number" ? (
+                              <Badge variant="neutral" className="tabular-nums">
+                                <StatCounter target={item.count} durationMs={550} />
+                              </Badge>
+                            ) : null}
+                          </div>
+                          <p className="text-xs leading-relaxed text-muted">
+                            {item.description}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-signature">
+                          <span>Open {item.label.toLowerCase()}</span>
+                          <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                         </span>
-                        {typeof item.count === "number" ? (
-                          <Badge variant="neutral">
-                            <StatCounter target={item.count} durationMs={550} />
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <p className="text-xs leading-relaxed text-muted">
-                        {item.description}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-signature">
-                      <span>Open {item.label.toLowerCase()}</span>
-                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                  </CardContent>
-                </Card>
-              </Link>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                </HoverLift>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerList>
       </section>
 
       {isLead ? (
@@ -358,7 +411,7 @@ function ProjectOverviewContent() {
           </CardContent>
         </Card>
       ) : null}
-    </div>
+    </PageTransition>
   );
 }
 

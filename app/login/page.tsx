@@ -24,11 +24,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  AuthMethodDivider,
+  GoogleAuthButton,
+} from "@/components/auth/google-auth-button";
+import { FadeIn } from "@/components/ui/motion";
+import {
   EyebrowPill,
   GradientText,
   PerformativeBackdrop,
   StatusDot,
 } from "@/components/ui/performative";
+
+const OAUTH_ERROR_ALERTS: Record<string, { title: string; message: string }> = {
+  google_not_configured: {
+    title: "Google Sign-In not configured",
+    message:
+      "Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in PromiseLedger_Backend/.env to enable Google login, or sign in with email below.",
+  },
+  account_suspended: {
+    title: "Account suspended",
+    message:
+      "Your account has been suspended by an administrator. Contact an admin for assistance.",
+  },
+  invite_email_mismatch: {
+    title: "Google account email mismatch",
+    message:
+      "The selected Google account does not match the email address bound to your project invitation.",
+  },
+  oauth_failed: {
+    title: "Google Sign-In failed",
+    message:
+      "Google authentication could not be completed. Please try again or sign in with your email and password.",
+  },
+};
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
@@ -110,6 +138,14 @@ function LoginFormContent() {
   });
 
   const safeNext = getSafeNextPath(searchParams.get("next"));
+  const oauthErrorCode = searchParams.get("error");
+  const oauthErrorAlert = oauthErrorCode
+    ? OAUTH_ERROR_ALERTS[oauthErrorCode] ?? {
+        title: "Sign in interrupted",
+        message:
+          "Authentication could not be completed. Please try again or sign in with email.",
+      }
+    : null;
 
   React.useEffect(() => {
     let cancelled = false;
@@ -210,7 +246,7 @@ function LoginFormContent() {
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10 sm:px-6">
-        <div className="space-y-6">
+        <FadeIn className="space-y-6">
           <div className="space-y-2 text-center">
             <EyebrowPill statusColor="var(--signature)" className="mx-auto">
               <span>Role-isolated access</span>
@@ -222,6 +258,12 @@ function LoginFormContent() {
               Review requirements, approvals, and project scope records.
             </p>
           </div>
+
+          {oauthErrorAlert ? (
+            <Alert variant="danger" title={oauthErrorAlert.title}>
+              {oauthErrorAlert.message}
+            </Alert>
+          ) : null}
 
           {isSuspended ? (
             <Alert variant="danger" title="Account suspended">
@@ -241,11 +283,14 @@ function LoginFormContent() {
             <CardHeader>
               <CardTitle>Account credentials</CardTitle>
               <CardDescription>
-                Enter your email and password to continue.
+                Continue with Google or enter your email and password.
               </CardDescription>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="space-y-4">
+              <GoogleAuthButton disabled={busy} />
+              <AuthMethodDivider />
+
               <form
                 onSubmit={handleSubmit(performLogin)}
                 className="space-y-4"
@@ -362,7 +407,7 @@ function LoginFormContent() {
               })}
             </CardContent>
           </Card>
-        </div>
+        </FadeIn>
       </main>
     </div>
   );

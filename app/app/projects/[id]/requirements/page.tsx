@@ -20,8 +20,12 @@ import type {
 } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
+import { LottiePlayer } from "@/components/ui/lottie-player";
+import { PageTransition } from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -358,22 +362,70 @@ function RequirementsPageContent() {
 
   const requirements = requirementsQuery.data?.items ?? [];
   const total = requirementsQuery.data?.total ?? 0;
+  const deliveredCount = requirements.filter(
+    (r) => r.deliveryStatus === "DELIVERED"
+  ).length;
+  const acceptedCount = requirements.filter(
+    (r) => r.deliveryStatus === "ACCEPTED"
+  ).length;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Requirement ledger
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Client-approved scope items, immutable version history, and delivery
-          tracking.
-        </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <ListChecks className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Requirement ledger
+            </h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Client-approved scope items, immutable version history, and delivery
+              tracking.
+            </p>
+          </div>
+        </div>
       </div>
+
+      {!requirementsQuery.isPending && !requirementsQuery.isError && total > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Approved scope items
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <StatCounter target={total} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Delivered (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-signature tabular-nums">
+                <StatCounter target={deliveredCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Accepted (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+                <StatCounter target={acceptedCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
 
       {isArchived ? <ArchivedProjectNotice /> : null}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(20,33,61,0.03)]">
         <div className="w-full space-y-1 sm:w-56">
           <Label htmlFor="req-filter-delivery">Delivery status</Label>
           <Select
@@ -422,7 +474,7 @@ function RequirementsPageContent() {
         />
       ) : requirements.length === 0 ? (
         <EmptyState
-          icon={<ListChecks className="h-5 w-5" aria-hidden="true" />}
+          illustration={<LottiePlayer name="seal-approve" size={52} />}
           title={
             deliveryFilter !== "ALL"
               ? "No requirements match this delivery status"
@@ -597,7 +649,7 @@ function RequirementsPageContent() {
           />
         </div>
       )}
-    </div>
+    </PageTransition>
   );
 }
 

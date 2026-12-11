@@ -11,8 +11,11 @@ import type { AdminUserItem, PaginatedResult, UserStatus } from "@/lib/types";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { PageTransition } from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -174,18 +177,62 @@ function AdminUsersContent() {
   const items = usersQuery.data?.items ?? [];
   const total = usersQuery.data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
+  const pendingCount = items.filter((u) => u.status === "PENDING").length;
+  const activeCount = items.filter((u) => u.status === "ACTIVE").length;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Users &amp; approvals
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Approve pending team lead signups, manage account access, and set
-          daily AI call limits.
-        </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <Users className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Users &amp; approvals
+            </h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Approve pending team lead signups, manage account access, and set
+              daily AI call limits.
+            </p>
+          </div>
+        </div>
       </div>
+
+      {!usersQuery.isPending && !usersQuery.isError && total > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Matching accounts
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <StatCounter target={total} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Pending approval (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-attention tabular-nums">
+                <StatCounter target={pendingCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Active (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+                <StatCounter target={activeCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
 
       <div
         role="tablist"
@@ -405,7 +452,7 @@ function AdminUsersContent() {
           ) : null}
         </>
       )}
-    </div>
+    </PageTransition>
   );
 }
 

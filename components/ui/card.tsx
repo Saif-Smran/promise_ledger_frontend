@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "./cn";
 
-/** Surface card container with subtle hairline border. */
+/** Surface card container with subtle hairline border and Linear/Stripe elevation. */
 export const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -9,7 +9,7 @@ export const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border border-border bg-surface text-ink shadow-2xs",
+      "rounded-xl border border-border bg-surface text-ink shadow-[0_1px_2px_rgba(20,33,61,0.04)] transition-[border-color,box-shadow] duration-200",
       className
     )}
     {...props}

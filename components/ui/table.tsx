@@ -1,15 +1,15 @@
 import * as React from "react";
 import { cn } from "./cn";
 
-/** Responsive scrollable data table wrapper. */
+/** Responsive scrollable data table wrapper with tabular numerals and crisp borders. */
 export const Table = React.forwardRef<
   HTMLTableElement,
   React.TableHTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface">
+  <div className="w-full overflow-x-auto rounded-xl border border-border bg-surface shadow-[0_1px_2px_rgba(20,33,61,0.04)]">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-sm text-ink", className)}
+      className={cn("w-full caption-bottom text-sm text-ink tabular-nums", className)}
       {...props}
     />
   </div>
@@ -22,7 +22,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("border-b border-border bg-surface-subtle/70", className)}
+    className={cn("border-b border-border bg-surface-subtle/60", className)}
     {...props}
   />
 ));
@@ -34,7 +34,7 @@ export const TableBody = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn("divide-y divide-border bg-surface", className)}
+    className={cn("divide-y divide-border/80 bg-surface", className)}
     {...props}
   />
 ));
@@ -59,7 +59,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wider text-muted",
+      "h-10 px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-wider text-muted",
       className
     )}
     {...props}
@@ -73,7 +73,7 @@ export const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-4 py-3 align-middle text-sm text-ink", className)}
+    className={cn("px-4 py-3.5 align-middle text-sm text-ink tabular-nums", className)}
     {...props}
   />
 ));

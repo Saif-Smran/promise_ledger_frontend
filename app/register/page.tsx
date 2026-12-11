@@ -22,6 +22,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  AuthMethodDivider,
+  GoogleAuthButton,
+} from "@/components/auth/google-auth-button";
+import { FadeIn } from "@/components/ui/motion";
+import {
   EyebrowPill,
   GradientText,
   PerformativeBackdrop,
@@ -116,7 +121,7 @@ export default function RegisterPage() {
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10 sm:px-6">
-        <div className="space-y-6">
+        <FadeIn className="space-y-6">
           <div className="space-y-2 text-center">
             <EyebrowPill statusColor="var(--signature)" className="mx-auto">
               <span>Team Lead onboarding</span>
@@ -139,7 +144,10 @@ export default function RegisterPage() {
               </CardDescription>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="space-y-4">
+              <GoogleAuthButton disabled={isSubmitting} />
+              <AuthMethodDivider />
+
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 className="space-y-4"
@@ -234,7 +242,7 @@ export default function RegisterPage() {
               </p>
             </CardFooter>
           </Card>
-        </div>
+        </FadeIn>
       </main>
     </div>
   );

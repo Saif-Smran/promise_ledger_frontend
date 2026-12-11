@@ -13,7 +13,10 @@ import type {
 } from "@/lib/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageTransition } from "@/components/ui/motion";
+import { StatCounter } from "@/components/ui/performative";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -95,17 +98,61 @@ function AdminProjectsContent() {
   const items = projectsQuery.data?.items ?? [];
   const total = projectsQuery.data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
+  const activeCount = items.filter((p) => p.status === "ACTIVE").length;
+  const archivedCount = items.filter((p) => p.status === "ARCHIVED").length;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Project summaries
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Oversee active and archived workspaces across the platform.
-        </p>
+    <PageTransition className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(20,33,61,0.04)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-signature/20 bg-signature-tint text-signature">
+            <FolderKanban className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              Project summaries
+            </h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Oversee active and archived workspaces across the platform.
+            </p>
+          </div>
+        </div>
       </div>
+
+      {!projectsQuery.isPending && !projectsQuery.isError && total > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Total workspaces
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <StatCounter target={total} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Active (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-approved tabular-nums">
+                <StatCounter target={activeCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Archived (page)
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-muted tabular-nums">
+                <StatCounter target={archivedCount} durationMs={450} />
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
 
       <Alert variant="info" title="Content privacy boundary">
         Administrators view project metadata and status only. Uploaded sources,
@@ -239,7 +286,7 @@ function AdminProjectsContent() {
           ) : null}
         </>
       )}
-    </div>
+    </PageTransition>
   );
 }
 

@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   FileText,
   GitPullRequest,
+  MessageCircle,
   MessageSquareText,
   TrendingUp,
 } from "lucide-react";
@@ -27,6 +28,7 @@ const CLIENT_TABS = [
   { slug: "progress", label: "Progress", icon: TrendingUp },
   { slug: "documents", label: "Documents", icon: FileText },
   { slug: "requests", label: "Requests", icon: GitPullRequest },
+  { slug: "messages", label: "Messages", icon: MessageCircle },
   { slug: "assistant", label: "Assistant", icon: MessageSquareText },
 ] as const;
 
@@ -111,13 +113,13 @@ function ClientProjectLayoutContent({
     <div className="space-y-6">
       <section
         aria-label="Project overview and navigation"
-        className="rounded-lg border border-border bg-surface shadow-2xs"
+        className="rounded-xl border border-border bg-surface shadow-[0_1px_2px_rgba(20,33,61,0.04)]"
       >
         <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               href="/client/projects"
-              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-muted hover:text-ink"
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-muted hover:text-ink transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>All projects</span>
@@ -139,7 +141,7 @@ function ClientProjectLayoutContent({
 
         <nav
           aria-label="Client project sections"
-          className="flex items-center gap-1 overflow-x-auto border-t border-border px-2 py-1.5 sm:px-4"
+          className="flex items-center gap-1 overflow-x-auto border-t border-border/80 bg-page/40 px-2 py-1.5 sm:px-4"
         >
           {CLIENT_TABS.map((tab) => {
             const href = `/client/projects/${project.id}/${tab.slug}`;
@@ -153,10 +155,10 @@ function ClientProjectLayoutContent({
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors whitespace-nowrap",
+                  "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-all duration-150 whitespace-nowrap",
                   isActive
-                    ? "bg-signature-tint text-signature"
-                    : "text-muted hover:bg-surface-subtle hover:text-ink"
+                    ? "bg-surface text-signature border border-border shadow-2xs"
+                    : "border border-transparent text-muted hover:bg-surface-subtle hover:text-ink"
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
