@@ -7,7 +7,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Check,
-  CheckCircle2,
   FileCheck2,
   FileText,
   Lock,
@@ -218,7 +217,7 @@ export default function HomePage() {
           <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-18 sm:pb-20">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
               {/* Left column: Headline, CTAs, and StatCounter strip */}
-              <div className="lg:col-span-7 space-y-5">
+              <div className="lg:col-span-6 space-y-5">
                 <FadeIn>
                   <EyebrowPill statusColor="var(--signature)">
                     <Sparkle />
@@ -316,10 +315,10 @@ export default function HomePage() {
               </div>
 
               {/* Right column: Editorial ledger showcase frame */}
-              <FadeIn delay={0.12} y={16} className="lg:col-span-5">
+              <FadeIn delay={0.12} y={16} className="lg:col-span-6">
                 <div className="relative">
-                  <div className="overflow-hidden rounded-2xl border border-border-strong/80 bg-surface/95 p-2.5 shadow-xl backdrop-blur-sm">
-                    <div className="mb-2 flex items-center justify-between px-2 pt-1">
+                  <div className="overflow-hidden rounded-2xl border border-border-strong/80 bg-surface/95 p-3 shadow-2xl backdrop-blur-sm">
+                    <div className="mb-2.5 flex items-center justify-between px-2 pt-1">
                       <div className="flex items-center gap-1.5" aria-hidden="true">
                         <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
                         <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
@@ -328,7 +327,7 @@ export default function HomePage() {
                       <span className="text-[11px] font-medium text-muted">
                         ledger-v1.agreement
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-approved-tint px-2 py-0.5 text-[10px] font-semibold text-approved">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-approved-tint px-2.5 py-0.5 text-[10px] font-semibold text-approved">
                         <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                         <span>Rev 1 Locked</span>
                       </span>
@@ -347,11 +346,15 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  {/* Floating verified status chip */}
-                  <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:-left-4 inline-flex items-center gap-2.5 rounded-xl border border-approved/30 bg-surface/95 px-3.5 py-2 shadow-md backdrop-blur-md">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-approved-tint text-approved">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    </span>
+                  {/* Floating verified status chip with prominent Lottie seal */}
+                  <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-5 inline-flex items-center gap-2.5 rounded-2xl border border-approved/30 bg-surface/95 px-3.5 py-2 shadow-lg backdrop-blur-md">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-approved-tint">
+                      <LottiePlayer
+                        name="seal-approve"
+                        size={48}
+                        aria-label="Verified SHA-256 seal animation"
+                      />
+                    </div>
                     <div className="text-left">
                       <p className="text-xs font-semibold text-ink">
                         Verified SHA-256 Seal
@@ -363,6 +366,53 @@ export default function HomePage() {
                   </div>
                 </div>
               </FadeIn>
+            </div>
+
+            {/* All 3 Visual Product Gallery cards visible at a glance */}
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {WORKFLOW_STEPS.map((step, index) => (
+                <HoverLift key={step.id} liftY={-3}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveStepIndex(index)}
+                    className={cn(
+                      "group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left transition-all cursor-pointer",
+                      index === activeStepIndex
+                        ? "border-signature/50 shadow-md ring-1 ring-signature/20"
+                        : "border-border shadow-xs hover:border-border-strong"
+                    )}
+                  >
+                    <div className="relative overflow-hidden border-b border-border bg-page p-2">
+                      <div className="aspect-[16/10] overflow-hidden rounded-xl border border-border/70 bg-surface">
+                        <Image
+                          src={step.image}
+                          alt={step.imageAlt}
+                          width={step.imageWidth}
+                          height={step.imageHeight}
+                          unoptimized
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="absolute right-4 bottom-4 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-surface/95 shadow-md backdrop-blur-xs">
+                        <LottiePlayer name={step.lottie} size={46} />
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-signature">
+                          Step {step.stepNumber} &middot; {step.eyebrow}
+                        </p>
+                        <h3 className="mt-1 text-sm font-semibold text-ink">
+                          {step.tabLabel}
+                        </h3>
+                      </div>
+                      <p className="mt-2 text-xs text-muted line-clamp-2">
+                        {step.description}
+                      </p>
+                    </div>
+                  </button>
+                </HoverLift>
+              ))}
             </div>
           </div>
         </section>
@@ -458,17 +508,17 @@ export default function HomePage() {
                   className="overflow-hidden rounded-2xl border border-border-strong/80 bg-page/70 shadow-sm"
                 >
                   <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
-                    {/* Left: Lottie badge, plain-English bullets, and CTA */}
+                    {/* Left: Prominent 112px Lottie badge, plain-English bullets, and CTA */}
                     <div className="lg:col-span-6 space-y-5">
-                      <div className="flex items-center gap-3.5">
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-signature/20 bg-surface shadow-2xs">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                        <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border border-signature/25 bg-surface shadow-sm">
                           <LottiePlayer
                             name={activeStep.lottie}
-                            size={54}
+                            size={104}
                             aria-label={`${activeStep.tabLabel} animation`}
                           />
                         </div>
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <Badge variant="signature">{activeStep.eyebrow}</Badge>
                           <h3 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                             {activeStep.title}
@@ -551,6 +601,53 @@ export default function HomePage() {
                   </div>
                 </motion.div>
               </AnimatePresence>
+            </div>
+
+            {/* All 3 Visual Product Gallery cards visible at a glance */}
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {WORKFLOW_STEPS.map((step, index) => (
+                <HoverLift key={step.id} liftY={-3}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveStepIndex(index)}
+                    className={cn(
+                      "group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left transition-all cursor-pointer",
+                      index === activeStepIndex
+                        ? "border-signature/50 shadow-md ring-1 ring-signature/20"
+                        : "border-border shadow-xs hover:border-border-strong"
+                    )}
+                  >
+                    <div className="relative overflow-hidden border-b border-border bg-page p-2">
+                      <div className="aspect-[16/10] overflow-hidden rounded-xl border border-border/70 bg-surface">
+                        <Image
+                          src={step.image}
+                          alt={step.imageAlt}
+                          width={step.imageWidth}
+                          height={step.imageHeight}
+                          unoptimized
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="absolute right-4 bottom-4 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-surface/95 shadow-md backdrop-blur-xs">
+                        <LottiePlayer name={step.lottie} size={46} />
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-signature">
+                          Step {step.stepNumber} &middot; {step.eyebrow}
+                        </p>
+                        <h3 className="mt-1 text-sm font-semibold text-ink">
+                          {step.tabLabel}
+                        </h3>
+                      </div>
+                      <p className="mt-2 text-xs text-muted line-clamp-2">
+                        {step.description}
+                      </p>
+                    </div>
+                  </button>
+                </HoverLift>
+              ))}
             </div>
           </div>
         </section>

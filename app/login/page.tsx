@@ -27,6 +27,7 @@ import {
   AuthMethodDivider,
   GoogleAuthButton,
 } from "@/components/auth/google-auth-button";
+import { AuthShowcasePanel } from "@/components/auth/auth-showcase-panel";
 import { FadeIn } from "@/components/ui/motion";
 import {
   EyebrowPill,
@@ -221,7 +222,7 @@ function LoginFormContent() {
     <div className="relative min-h-screen flex flex-col overflow-hidden bg-page text-ink">
       <PerformativeBackdrop intensity="subtle" />
       <header className="relative z-10 border-b border-border/80 bg-surface/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
             className="flex items-center gap-2 font-semibold tracking-tight text-ink"
@@ -245,19 +246,38 @@ function LoginFormContent() {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10 sm:px-6">
-        <FadeIn className="space-y-6">
-          <div className="space-y-2 text-center">
-            <EyebrowPill statusColor="var(--signature)" className="mx-auto">
-              <span>Role-isolated access</span>
-            </EyebrowPill>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">
-              Sign in to <GradientText>PromiseLedger</GradientText>
-            </h1>
-            <p className="text-sm text-muted">
-              Review requirements, approvals, and project scope records.
-            </p>
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-10">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
+          <div className="lg:col-span-6">
+            <AuthShowcasePanel
+              badge="Agreement & Scope Ledger"
+              title="Every promise traced, sealed, and protected"
+              subtitle="Sign in to review AI-extracted drafts, seal client approvals with SHA-256 hashes, and collaborate in live project channels."
+              lottie="auth-welcome"
+              imageSrc="/images/hero-ledger.png"
+              imageAlt="PromiseLedger agreement ledger linking a source quote to a verified requirement"
+              imageCaption="PromiseLedger · Source-traced requirements & immutable sign-off"
+              highlights={[
+                "Every requirement cites its exact meeting quote or file",
+                "Immutable SHA-256 client approvals & PDF exports",
+                "Real-time project-based Socket.IO messaging & AI scope checks",
+              ]}
+            />
           </div>
+
+          <div className="flex flex-col justify-center lg:col-span-6">
+            <FadeIn className="mx-auto w-full max-w-md space-y-6">
+              <div className="space-y-2 text-center lg:text-left">
+                <EyebrowPill statusColor="var(--signature)" className="mx-auto lg:mx-0">
+                  <span>Role-isolated access</span>
+                </EyebrowPill>
+                <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                  Sign in to <GradientText>PromiseLedger</GradientText>
+                </h1>
+                <p className="text-sm text-muted">
+                  Review requirements, approvals, and project scope records.
+                </p>
+              </div>
 
           {oauthErrorAlert ? (
             <Alert variant="danger" title={oauthErrorAlert.title}>
@@ -407,7 +427,9 @@ function LoginFormContent() {
               })}
             </CardContent>
           </Card>
-        </FadeIn>
+            </FadeIn>
+          </div>
+        </div>
       </main>
     </div>
   );

@@ -8,7 +8,8 @@ import { cn } from "./cn";
 export type LottieAnimationName =
   | "ai-extract"
   | "seal-approve"
-  | "realtime-chat";
+  | "realtime-chat"
+  | "auth-welcome";
 
 export interface LottiePlayerProps {
   name: LottieAnimationName;

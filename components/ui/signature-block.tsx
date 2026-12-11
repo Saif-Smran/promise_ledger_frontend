@@ -61,7 +61,9 @@ export function SignatureBlock({
             <p className="mt-0.5 text-sm font-semibold text-ink">
               Approved by {approverName}
             </p>
-            <p className="text-xs text-muted">{formattedDate}</p>
+            <p suppressHydrationWarning className="text-xs text-muted">
+              {formattedDate}
+            </p>
           </div>
         </div>
 
