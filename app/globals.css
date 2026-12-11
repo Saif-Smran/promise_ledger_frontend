@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="light"] {
+  --ink: #14213D;
+  --page: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F3F7;
+  --signature: #2F45C5;
+  --signature-hover: #2437A6;
+  --signature-tint: #EEF1FC;
+  --approved: #1F7A4D;
+  --approved-tint: #ECF7F1;
+  --attention: #A85B00;
+  --attention-tint: #FDF4E7;
+  --danger: #B3261E;
+  --danger-tint: #FCEEEE;
+  --border: #E2E6EE;
+  --border-strong: #CBD2DF;
+  --muted: #5C677D;
+
+  --background: var(--page);
+  --foreground: var(--ink);
+
+  /* Performative UI design token harmonization */
+  --pui-bg: #F7F8FA;
+  --pui-bg-elev: #FFFFFF;
+  --pui-bg-soft: #F1F3F7;
+  --pui-border: #E2E6EE;
+  --pui-border-bright: #CBD2DF;
+  --pui-fg: #14213D;
+  --pui-fg-dim: #465169;
+  --pui-fg-mute: #5C677D;
+  --pui-grad-from: #2F45C5;
+  --pui-grad-mid: #4F46E5;
+  --pui-grad-to: #1F7A4D;
+  --pui-grad: linear-gradient(120deg, var(--pui-grad-from), var(--pui-grad-mid), var(--pui-grad-to));
+  --pui-success: #1F7A4D;
+  --pui-danger: #B3261E;
+  --pui-warn: #A85B00;
+  --pui-font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --pui-font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
+  --pui-glow: 0 6px 26px rgba(47, 69, 197, 0.20);
+  --pui-glow-strong: 0 12px 40px rgba(47, 69, 197, 0.28), 0 0 64px rgba(31, 122, 77, 0.14);
+  --pui-glass: rgba(255, 255, 255, 0.88);
+  --pui-glass-deep: rgba(255, 255, 255, 0.82);
+  --pui-glass-soft: rgba(255, 255, 255, 0.72);
+  --pui-overlay: rgba(20, 33, 61, 0.03);
+  --pui-overlay-strong: rgba(20, 33, 61, 0.08);
+  --pui-overlay-bright: rgba(47, 69, 197, 0.14);
+  --pui-shadow-card: 0 10px 30px rgba(20, 33, 61, 0.06);
+  --pui-shadow-deep: 0 20px 50px rgba(20, 33, 61, 0.09);
+  --pui-bubble-user-fill: linear-gradient(135deg, #EEF1FC, #FFFFFF);
 }
 
 @theme inline {
+  --color-ink: var(--ink);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-signature: var(--signature);
+  --color-signature-hover: var(--signature-hover);
+  --color-signature-tint: var(--signature-tint);
+  --color-approved: var(--approved);
+  --color-approved-tint: var(--approved-tint);
+  --color-attention: var(--attention);
+  --color-attention-tint: var(--attention-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--page);
+    color: var(--ink);
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--signature);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-document {
+  font-family: var(--font-plex-serif), ui-serif, Georgia, serif;
+}
+
+/* Refined overrides for Performative UI light-ledger cohesion */
+.pui-sticky-banner {
+  background: linear-gradient(
+    90deg,
+    rgba(47, 69, 197, 0.08),
+    rgba(79, 70, 229, 0.07),
+    rgba(31, 122, 77, 0.08)
+  );
+  color: var(--ink);
+}
+
+.pui-btn--solid {
+  color: #ffffff;
+}
+
+.pui-glass-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94),
+    rgba(247, 248, 250, 0.82)
+  );
+  border-color: var(--border);
+  box-shadow: var(--pui-shadow-card);
+}
+
+.pui-glass-card:hover {
+  border-color: rgba(47, 69, 197, 0.35);
+}
+
+.pui-glass-card__icon {
+  background: linear-gradient(
+    135deg,
+    rgba(47, 69, 197, 0.12),
+    rgba(31, 122, 77, 0.10)
+  );
+  border-color: rgba(47, 69, 197, 0.18);
+  color: var(--signature);
+}
+
+.pui-glass-card__link {
+  color: var(--signature);
+  border-bottom-color: rgba(47, 69, 197, 0.25);
+}
+
+.pui-ba__panel--before li {
+  text-decoration-color: rgba(20, 33, 61, 0.25);
+}
+
+.pui-ba__panel--after {
+  border-color: rgba(47, 69, 197, 0.35);
+  box-shadow: 0 14px 44px rgba(47, 69, 197, 0.12);
+  background: linear-gradient(
+    180deg,
+    rgba(47, 69, 197, 0.04),
+    var(--surface)
+  );
+}
+
+.pui-bubble--ai {
+  border-color: rgba(47, 69, 197, 0.25);
+  box-shadow: 0 8px 28px rgba(47, 69, 197, 0.08);
+}
+
+.pui-bubble--user {
+  border-color: rgba(47, 69, 197, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pui-aurora--drift,
+  .pui-gradient-text--animate,
+  .pui-dot--pulse,
+  .pui-sparkle--blink {
+    animation: none !important;
+  }
 }
